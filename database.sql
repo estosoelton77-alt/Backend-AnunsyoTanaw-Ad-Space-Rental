@@ -1,8 +1,10 @@
 -- AnunsyoTanaw: Ad Space Rental
--- Select your project database in phpMyAdmin before importing this file.
--- Re-importing resets these project tables and restores the sample data.
+-- Target database: anunsyotanaw_elton
+-- This script drops and recreates only this project's four tables and sample rows.
 -- Sample login password for all three users: demo123
 -- These are demonstration accounts only; replace them for any public deployment.
+
+USE anunsyotanaw_elton;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS payments;

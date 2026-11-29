@@ -14,18 +14,22 @@ The municipality rents advertising spaces on waiting sheds and on the public mar
 ### Resources (my database tables)
 | Resource | Fields |
 | --- | --- |
-| Ad spaces | id, location, size, monthly_rate |
-| Bookings | id, advertiser_id, ad_space_id, start_date, end_date, fee, status |
+| Users (login and roles) | id, full_name, email, password_hash, role, created_at |
+| Ad spaces | id, location, size, monthly_rate, status |
+| Bookings | id, advertiser_id, ad_space_id, start_date, end_date, fee, status, created_at |
 | Payments | id, booking_id, amount, paid_at, payment_method |
 
 ### Key feature
 A booking must be rejected when its dates overlap another booking for the same ad space, and its fee must be calculated from the number of months booked. PHP must enforce these checks so they cannot be bypassed by skipping the React interface.
 
-### Rules (who can do what)
-- Sales staff can create, edit, and delete ad spaces.
-- Advertisers can request bookings and see only their own bookings; sales staff can confirm bookings.
-- A booking cannot overlap another booking for the same ad space, and the fee is calculated from its booking period.
-- Sales staff can record payments for bookings.
+### Rules
+1. Sales staff can create, view, update, and delete ad spaces; advertisers and sales staff can view ad spaces.
+2. Advertisers can request bookings and view only their own bookings; sales staff can view, update, confirm, and delete bookings.
+3. A booking period must have valid dates, and its end date must be on or after its start date.
+4. A booking can only use an available ad space and cannot overlap a requested or confirmed booking for the same space; the API returns HTTP 409 when this rule is broken.
+5. The booking fee is calculated by PHP from the ad space's monthly rate multiplied by every calendar month touched by the booking dates; clients cannot choose the fee.
+6. Only sales staff can create, update, or delete payments; advertisers can view payments belonging to their own bookings.
+7. A payment must be greater than zero and cannot be recorded for a cancelled booking.
 
 ## API (Activity 4)
 
@@ -50,11 +54,9 @@ calculates the fee using the monthly rate and each calendar month touched. A
 date overlap with a requested or confirmed booking returns HTTP 409. The test
 requests in `database.sql` include one expected pass and one expected conflict.
 
-Postman booking-rule checks (log in as `advertiser2@example.test` first):
+## Postman testing and screenshot evidence
 
-- Expected pass: `POST /api/bookings.php` with
-  `{"ad_space_id":1,"start_date":"2027-02-01","end_date":"2027-02-28"}` returns
-  HTTP 201 and a calculated fee of `1500.00`.
-- Expected fail: `POST /api/bookings.php` with
-  `{"ad_space_id":1,"start_date":"2027-01-15","end_date":"2027-02-14"}` returns
-  HTTP 409 because it overlaps the confirmed sample booking.
+Import `postman/AnunsyoTanaw-Rule-Coverage.postman_collection.json` into Postman.
+It contains passing and failing tests for the seven numbered rules. The
+collection logs in with the required role before each protected request. The
+optional screenshot evidence is in [evidence/postman/](./evidence/postman/).

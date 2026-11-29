@@ -1,0 +1,324 @@
+{
+  "info": {
+    "_postman_id": "4c908a3c-e0b4-4a83-bdd2-56ed00edcb41",
+    "name": "AnunsyoTanaw - README Rule Coverage",
+    "description": "Sequential positive and negative API checks for each of the seven README rules. Run against a fresh database.sql import. Rule 5's negative test submits a forged fee; the API should accept the booking but ignore that fee and return its own calculation.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://int_prog.test/it304-3c-estoso-elton-john/api",
+      "type": "string"
+    },
+    {
+      "key": "testSpaceId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "R1 PASS - Sales staff login",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"staff@example.test\",\"password\":\"demo123\"}"},
+        "url": "{{baseUrl}}/login.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R1 PASS: staff login returns 200', () => pm.response.to.have.status(200));",
+        "pm.test('Role is sales_staff', () => pm.expect(pm.response.json().user.role).to.eql('sales_staff'));"
+      ]}}]
+    },
+    {
+      "name": "R1 PASS - Sales staff creates ad space",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"location\":\"Postman Rule Test Space\",\"size\":\"1m x 1m\",\"monthly_rate\":\"100.00\",\"status\":\"available\"}"},
+        "url": "{{baseUrl}}/ad_spaces.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R1 PASS: staff creates an ad space with 201', () => pm.response.to.have.status(201));",
+        "pm.collectionVariables.set('testSpaceId', String(pm.response.json().id));"
+      ]}}]
+    },
+    {
+      "name": "R1 PASS - Sales staff updates ad space",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"monthly_rate\":\"125.00\"}"},
+        "url": "{{baseUrl}}/ad_spaces.php?id={{testSpaceId}}"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R1 PASS: staff updates an ad space with 200', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "R1 PASS - Sales staff deletes ad space",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/ad_spaces.php?id={{testSpaceId}}"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R1 PASS: staff deletes an unused ad space with 200', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "R1 / R2 - Login as advertiser 2",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"advertiser2@example.test\",\"password\":\"demo123\"}"},
+        "url": "{{baseUrl}}/login.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Advertiser login returns 200', () => pm.response.to.have.status(200));",
+        "pm.test('Role is advertiser', () => pm.expect(pm.response.json().user.role).to.eql('advertiser'));"
+      ]}}]
+    },
+    {
+      "name": "R1 PASS - Advertiser views ad spaces",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/ad_spaces.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R1 PASS: authenticated user can view ad spaces', () => pm.response.to.have.status(200));",
+        "pm.test('Response contains ad spaces', () => pm.expect(pm.response.json().length).to.be.above(0));"
+      ]}}]
+    },
+    {
+      "name": "R1 FAIL - Advertiser cannot create ad space",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"location\":\"Unauthorized Test Space\",\"size\":\"1m x 1m\",\"monthly_rate\":\"100.00\"}"},
+        "url": "{{baseUrl}}/ad_spaces.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R1 FAIL: advertiser is denied space management with 403', () => pm.response.to.have.status(403));"
+      ]}}]
+    },
+    {
+      "name": "R2 PASS - Advertiser views own booking",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/bookings.php?id=2"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R2 PASS: advertiser can view own booking', () => pm.response.to.have.status(200));",
+        "pm.test('Returned booking belongs to advertiser 2', () => pm.expect(pm.response.json().advertiser_id).to.eql(3));"
+      ]}}]
+    },
+    {
+      "name": "R2 FAIL - Advertiser cannot view another user's booking",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/bookings.php?id=1"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R2 FAIL: another user booking is hidden with 404', () => pm.response.to.have.status(404));"
+      ]}}]
+    },
+    {
+      "name": "R2 FAIL - Advertiser cannot confirm booking",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"status\":\"confirmed\"}"},
+        "url": "{{baseUrl}}/bookings.php?id=2"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R2 FAIL: advertiser cannot manage or confirm bookings', () => pm.response.to.have.status(403));"
+      ]}}]
+    },
+    {
+      "name": "R2 - Login as sales staff",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"staff@example.test\",\"password\":\"demo123\"}"},
+        "url": "{{baseUrl}}/login.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Sales staff login returns 200', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "R2 PASS - Sales staff confirms booking",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"status\":\"confirmed\"}"},
+        "url": "{{baseUrl}}/bookings.php?id=2"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R2 PASS: staff confirms a booking with 200', () => pm.response.to.have.status(200));",
+        "pm.test('Booking status is confirmed', () => pm.expect(pm.response.json().status).to.eql('confirmed'));"
+      ]}}]
+    },
+    {
+      "name": "R3/R4/R5 / R6 - Login as advertiser 1",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"advertiser1@example.test\",\"password\":\"demo123\"}"},
+        "url": "{{baseUrl}}/login.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Advertiser 1 login returns 200', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "R3 PASS / R4 PASS / R5 PASS - Valid dates, no overlap, PHP fee",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"ad_space_id\":2,\"start_date\":\"2027-02-01\",\"end_date\":\"2027-03-31\",\"fee\":\"1.00\"}"},
+        "url": "{{baseUrl}}/bookings.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R3/R4 PASS: valid dates and available non-overlapping space return 201', () => pm.response.to.have.status(201));",
+        "pm.test('R5 PASS: PHP calculates two months at 3500 each and ignores client fee', () => pm.expect(pm.response.json().fee).to.eql('7000.00'));"
+      ]}}]
+    },
+    {
+      "name": "R3 FAIL - End date before start date",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"ad_space_id\":1,\"start_date\":\"2027-04-10\",\"end_date\":\"2027-04-01\"}"},
+        "url": "{{baseUrl}}/bookings.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R3 FAIL: reversed booking dates are rejected with 422', () => pm.response.to.have.status(422));"
+      ]}}]
+    },
+    {
+      "name": "R4 FAIL - Booking overlaps confirmed booking",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"ad_space_id\":1,\"start_date\":\"2027-01-15\",\"end_date\":\"2027-02-14\"}"},
+        "url": "{{baseUrl}}/bookings.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R4 FAIL: overlapping booking is rejected with 409', () => pm.response.to.have.status(409));",
+        "pm.test('Error identifies the overlap', () => pm.expect(pm.response.json().error).to.include('overlap'));"
+      ]}}]
+    },
+    {
+      "name": "R4 FAIL - Ad space under maintenance",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"ad_space_id\":3,\"start_date\":\"2027-04-01\",\"end_date\":\"2027-04-30\"}"},
+        "url": "{{baseUrl}}/bookings.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R4 FAIL: maintenance space is rejected with 409', () => pm.response.to.have.status(409));"
+      ]}}]
+    },
+    {
+      "name": "R5 NEGATIVE INPUT - Forged fee is ignored",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"ad_space_id\":1,\"start_date\":\"2027-04-01\",\"end_date\":\"2027-04-30\",\"fee\":\"0.01\"}"},
+        "url": "{{baseUrl}}/bookings.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R5 negative input: server accepts valid booking but ignores forged fee', () => pm.response.to.have.status(201));",
+        "pm.test('Server returns the actual monthly fee, not 0.01', () => pm.expect(pm.response.json().fee).to.eql('1500.00'));"
+      ]}}]
+    },
+    {
+      "name": "R6 PASS - Advertiser views own payment",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/payments.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R6 PASS: advertiser can view own payments', () => pm.response.to.have.status(200));",
+        "pm.test('Own sample payment is returned', () => pm.expect(pm.response.json().some(payment => Number(payment.id) === 1)).to.eql(true));"
+      ]}}]
+    },
+    {
+      "name": "R6 FAIL - Advertiser cannot record payment",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"booking_id\":1,\"amount\":\"50.00\",\"payment_method\":\"cash\"}"},
+        "url": "{{baseUrl}}/payments.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R6 FAIL: advertiser cannot record a payment (403)', () => pm.response.to.have.status(403));"
+      ]}}]
+    },
+    {
+      "name": "R6 / R7 - Login as sales staff",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"email\":\"staff@example.test\",\"password\":\"demo123\"}"},
+        "url": "{{baseUrl}}/login.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Sales staff login returns 200', () => pm.response.to.have.status(200));"
+      ]}}]
+    },
+    {
+      "name": "R6 PASS / R7 PASS - Staff records a positive payment",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"booking_id\":1,\"amount\":\"100.00\",\"paid_at\":\"2027-01-03 10:00:00\",\"payment_method\":\"gcash\"}"},
+        "url": "{{baseUrl}}/payments.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R6/R7 PASS: staff records a positive payment with 201', () => pm.response.to.have.status(201));",
+        "pm.test('Recorded amount is 100.00', () => pm.expect(pm.response.json().amount).to.eql('100.00'));"
+      ]}}]
+    },
+    {
+      "name": "R7 FAIL - Zero payment amount",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"booking_id\":1,\"amount\":\"0.00\",\"payment_method\":\"cash\"}"},
+        "url": "{{baseUrl}}/payments.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R7 FAIL: zero amount is rejected with 422', () => pm.response.to.have.status(422));"
+      ]}}]
+    },
+    {
+      "name": "R7 - Cancel booking 2 for cancelled-payment test",
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"status\":\"cancelled\"}"},
+        "url": "{{baseUrl}}/bookings.php?id=2"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('Test setup: staff cancels booking 2', () => pm.response.to.have.status(200));",
+        "pm.test('Booking is cancelled', () => pm.expect(pm.response.json().status).to.eql('cancelled'));"
+      ]}}]
+    },
+    {
+      "name": "R7 FAIL - Cannot pay for cancelled booking",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {"mode": "raw", "raw": "{\"booking_id\":2,\"amount\":\"50.00\",\"payment_method\":\"cash\"}"},
+        "url": "{{baseUrl}}/payments.php"
+      },
+      "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": [
+        "pm.test('R7 FAIL: payment on cancelled booking is rejected with 409', () => pm.response.to.have.status(409));"
+      ]}}]
+    }
+  ]
+}
