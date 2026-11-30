@@ -1,10 +1,8 @@
 -- AnunsyoTanaw: Ad Space Rental
--- Target database: anunsyotanaw_elton
+-- Import into the configured project database.
 -- This script drops and recreates only this project's four tables and sample rows.
 -- Sample login password for all three users: demo123
 -- These are demonstration accounts only; replace them for any public deployment.
-
-USE anunsyotanaw_elton;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS payments;
@@ -70,9 +68,9 @@ CREATE TABLE payments (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO users (id, full_name, email, password_hash, role) VALUES
-  (1, 'Sample Sales Staff', 'staff@example.test', '$2y$10$1PpROp8KbSv.q4L6ICBMNe5aDOBXnrKw7rnk60t6HHfnL970WrOxK', 'sales_staff'),
-  (2, 'Sample Advertiser One', 'advertiser1@example.test', '$2y$10$1PpROp8KbSv.q4L6ICBMNe5aDOBXnrKw7rnk60t6HHfnL970WrOxK', 'advertiser'),
-  (3, 'Sample Advertiser Two', 'advertiser2@example.test', '$2y$10$1PpROp8KbSv.q4L6ICBMNe5aDOBXnrKw7rnk60t6HHfnL970WrOxK', 'advertiser');
+  (1, 'Sample Sales Staff', 'staff@example.test', '$2y$10$mSu5OXZ6z8PJivyHkExSAOa5FpP0lxd4BKT0IPW.7ecWGFRUT2Bka', 'sales_staff'),
+  (2, 'Sample Advertiser One', 'advertiser1@example.test', '$2y$10$mSu5OXZ6z8PJivyHkExSAOa5FpP0lxd4BKT0IPW.7ecWGFRUT2Bka', 'advertiser'),
+  (3, 'Sample Advertiser Two', 'advertiser2@example.test', '$2y$10$mSu5OXZ6z8PJivyHkExSAOa5FpP0lxd4BKT0IPW.7ecWGFRUT2Bka', 'advertiser');
 
 INSERT INTO ad_spaces (id, location, size, monthly_rate, status) VALUES
   (1, 'Rizal Avenue Waiting Shed', '2m x 1m', 1500.00, 'available'),

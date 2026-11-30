@@ -6,7 +6,12 @@
 - [ ] It works on my **staging** link: https://SUBDOMAIN-dev.aws-deployhost.online
 - [ ] My API calls use relative paths (`/api/...`), no `localhost`
 - [ ] If I changed tables, I updated `database.sql` (no `CREATE DATABASE` / `USE` lines)
-- [ ] No passwords or `config.local.php` in this PR
+- [ ] No real passwords or `config.local.php` in this PR
+
+## Demo accounts for review
+Sample accounts only; do not use real passwords.
+- Sales staff: `staff@example.test` / `demo123`
+- Advertiser: `advertiser1@example.test` / `demo123`
 
 ## Screenshots
 <!-- Optional -->

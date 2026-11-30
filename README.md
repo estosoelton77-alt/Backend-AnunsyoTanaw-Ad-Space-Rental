@@ -54,6 +54,21 @@ calculates the fee using the monthly rate and each calendar month touched. A
 date overlap with a requested or confirmed booking returns HTTP 409. The test
 requests in `database.sql` include one expected pass and one expected conflict.
 
+## Frontend (Activity 5)
+
+For local development, open two terminals in `frontend/`: run `npm run api` in
+one to serve the PHP API, then `npm run dev` in the other to start React. The
+API server uses `api/config.local.php` and the local MySQL database. Before
+pushing frontend changes, run `npm run build` in `frontend/` and include the
+generated `frontend/dist/` files; the deployed server serves those built files.
+The login page displays a sample account for each role:
+
+- Sales staff: `staff@example.test` / `demo123`
+- Advertiser: `advertiser1@example.test` / `demo123`
+
+Both accounts are seeded by `database.sql`. Include these demo credentials in
+the pull request description so reviewers can sign in to staging.
+
 ## Postman testing and screenshot evidence
 
 Import `postman/AnunsyoTanaw-Rule-Coverage.postman_collection.json` into Postman.
