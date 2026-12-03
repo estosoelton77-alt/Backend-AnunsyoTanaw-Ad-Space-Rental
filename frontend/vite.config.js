@@ -1,6 +1,9 @@
+// Import a required module.
 import { defineConfig } from 'vite'
+// Import a required module.
 import react from '@vitejs/plugin-react'
 
+// Export the main component.
 export default defineConfig({
   plugins: [react()],
   base: '/',
@@ -13,3 +16,5 @@ export default defineConfig({
     },
   },
 })
+
+

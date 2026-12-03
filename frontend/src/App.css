@@ -1,12 +1,21 @@
 :root {
+  /* Set the font-family visual property. */
   font-family: 'DM Sans', system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Set the color visual property. */
   color: #17231e;
+  /* Set the background visual property. */
   background: #f5f7f5;
+  /* Set the font-synthesis visual property. */
   font-synthesis: none;
+  /* Set the text-rendering visual property. */
   text-rendering: optimizeLegibility;
+  /* Set the -webkit-font-smoothing visual property. */
   -webkit-font-smoothing: antialiased;
+  /* Set the -moz-osx-font-smoothing visual property. */
   -moz-osx-font-smoothing: grayscale;
+  /* Set the font-weight visual property. */
   font-weight: 400;
+/* Close the current CSS rule. */
 }
 
 * { box-sizing: border-box; }
@@ -153,6 +162,7 @@ td strong { color: #27382e; font-size: 12px; font-weight: 600; }
   td:first-child strong, td:first-child .cell-subtitle { text-align: right; }
   .row-actions { justify-content: flex-end; }
   .empty-state { border: 1px solid #e9eeea; border-radius: 9px; }
+/* Close the current CSS rule. */
 }
 
 @media (max-width: 420px) {
@@ -160,4 +170,7 @@ td strong { color: #27382e; font-size: 12px; font-weight: 600; }
   .hero-refresh { align-self: flex-start; }
   .stat-card { align-items: flex-start; flex-direction: column; }
   .demo-accounts p { font-size: 11px; }
+/* Close the current CSS rule. */
 }
+
+

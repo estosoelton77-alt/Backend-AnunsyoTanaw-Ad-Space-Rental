@@ -1,232 +1,381 @@
+// Import a required module.
 import { useEffect, useMemo, useState } from 'react'
+// Import a required module.
 import { api } from './api.js'
 
+// Define an application value.
 const pageSize = 20
+// Define an application value.
 const isStaging = window.location.hostname.includes('-dev.')
+// Define an application value.
 const money = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' })
+// Define an application value.
 const compactMoney = new Intl.NumberFormat('en-PH', {
   style: 'currency',
   currency: 'PHP',
   notation: 'compact',
   maximumFractionDigits: 1,
 })
+// Define an application value.
 const emptySpace = { location: '', size: '', monthly_rate: '', status: 'available' }
+// Define an application value.
 const emptyBooking = { ad_space_id: '', start_date: '', end_date: '', status: 'requested' }
+// Define an application value.
 const emptyPayment = { booking_id: '', amount: '', paid_at: '', payment_method: 'cash' }
 
+// Define a reusable function.
 function messageOf(error) {
+  // Return the function result.
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 }
 
+// Define a reusable function.
 function currency(value) {
+  // Return the function result.
   return money.format(Number(value) || 0)
 }
 
+// Define a reusable function.
 function compactCurrency(value) {
+  // Return the function result.
   return compactMoney.format(Number(value) || 0)
 }
 
+// Define a reusable function.
 function formatDateTime(value) {
+  // Return the function result.
   return value ? value.replace(' ', 'T').slice(0, 16) : ''
 }
 
+// Define a reusable function.
 function Status({ value }) {
+  {/* Return the value produced by this function. */}
+  // Return the function result.
   return <span className={`status status-${value}`}>{value.replace('_', ' ')}</span>
 }
 
+// Export the main component.
 export default function App() {
+  // Define an application value.
   const [user, setUser] = useState(null)
+  // Define an application value.
   const [checkingSession, setCheckingSession] = useState(true)
+  // Define an application value.
   const [email, setEmail] = useState('')
+  // Define an application value.
   const [password, setPassword] = useState('')
+  // Define an application value.
   const [activeTab, setActiveTab] = useState('spaces')
+  // Define an application value.
   const [spaces, setSpaces] = useState([])
+  // Define an application value.
   const [bookings, setBookings] = useState([])
+  // Define an application value.
   const [payments, setPayments] = useState([])
+  // Define an application value.
   const [search, setSearch] = useState('')
+  // Define an application value.
   const [page, setPage] = useState(0)
+  // Define an application value.
   const [editor, setEditor] = useState(null)
+  // Define an application value.
   const [error, setError] = useState('')
+  // Define an application value.
   const [notice, setNotice] = useState('')
+  // Define an application value.
   const [loading, setLoading] = useState(false)
 
+  // Define an application value.
   const isStaff = user?.role === 'sales_staff'
 
+  // Run an effect when dependencies change.
   useEffect(() => {
     api.get('login.php')
       .then(({ user: sessionUser }) => setUser(sessionUser))
       .catch((e) => {
+        // Check whether this condition is true.
         if (e.message !== 'Authentication required') setError(messageOf(e))
       })
       .finally(() => setCheckingSession(false))
   }, [])
 
+  // Define a reusable function.
   async function loadData() {
+    // Update React state.
     setLoading(true)
+    // Update React state.
     setError('')
+    // Try the operation and capture any failure.
+    // Attempt this operation.
     try {
+      // Define an application value.
       const [nextSpaces, nextBookings, nextPayments] = await Promise.all([
         api.get('ad_spaces.php'),
         api.get('bookings.php'),
         api.get('payments.php'),
       ])
+      // Update React state.
       setSpaces(nextSpaces)
+      // Update React state.
       setBookings(nextBookings)
+      // Update React state.
       setPayments(nextPayments)
     } catch (e) {
+      // Update React state.
       setError(messageOf(e))
     } finally {
+      // Update React state.
       setLoading(false)
     }
   }
 
+  // Run an effect when dependencies change.
   useEffect(() => {
+    // Check whether this condition is true.
     if (user) loadData()
   }, [user])
 
+  // Define an application value.
   const rows = useMemo(() => {
+    // Define an application value.
     const query = search.trim().toLowerCase()
+    // Check whether this condition is true.
     if (activeTab === 'spaces') {
+      // Return the function result.
       return spaces.filter((space) => `${space.location} ${space.size} ${space.status}`.toLowerCase().includes(query))
     }
+    // Check whether this condition is true.
     if (activeTab === 'bookings') {
+      // Return the function result.
       return bookings.filter((booking) =>
         `${booking.ad_space_location} ${booking.advertiser_name} ${booking.status} ${booking.start_date} ${booking.end_date}`
           .toLowerCase().includes(query),
       )
     }
+    // Return the function result.
     return payments.filter((payment) => {
+      // Define an application value.
       const booking = bookings.find((item) => Number(item.id) === Number(payment.booking_id))
+      // Return the function result.
       return `${booking?.ad_space_location || ''} ${payment.payment_method} ${payment.amount}`.toLowerCase().includes(query)
     })
   }, [activeTab, spaces, bookings, payments, search])
 
+  // Define an application value.
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize))
+  // Define an application value.
   const visibleRows = rows.slice(page * pageSize, (page + 1) * pageSize)
+  // Define an application value.
   const availableSpaceCount = spaces.filter((space) => space.status === 'available').length
+  // Define an application value.
   const requestedBookingCount = bookings.filter((booking) => booking.status === 'requested').length
+  // Define an application value.
   const confirmedBookingCount = bookings.filter((booking) => booking.status === 'confirmed').length
+  // Define an application value.
   const paidTotal = payments.reduce((total, payment) => total + Number(payment.amount), 0)
 
+  // Define a reusable function.
   async function submitLogin(event) {
     event.preventDefault()
+    // Update React state.
     setError('')
+    // Update React state.
     setNotice('')
+    // Try the operation and capture any failure.
+    // Attempt this operation.
     try {
+      // Define an application value.
       const result = await api.post('login.php', { email, password })
+      // Update React state.
       setUser(result.user)
+      // Update React state.
       setPassword('')
     } catch (e) {
+      // Update React state.
       setError(messageOf(e))
     }
   }
 
+  // Define a reusable function.
   async function logout() {
+    // Update React state.
     setError('')
+    // Try the operation and capture any failure.
+    // Attempt this operation.
     try {
+      // Wait for the asynchronous result.
       await api.del('login.php')
+      // Update React state.
       setUser(null)
+      // Update React state.
       setSpaces([])
+      // Update React state.
       setBookings([])
+      // Update React state.
       setPayments([])
+      // Update React state.
       setEditor(null)
+      // Update React state.
       setNotice('')
     } catch (e) {
+      // Update React state.
       setError(messageOf(e))
     }
   }
 
+  // Define a reusable function.
   async function saveSpace(event) {
     event.preventDefault()
+    // Define an application value.
     const { value, id } = editor
+    // Try the operation and capture any failure.
+    // Attempt this operation.
     try {
+      // Check whether this condition is true.
       if (id) await api.put(`ad_spaces.php?id=${id}`, value)
+      // Handle the fallback behavior.
       else await api.post('ad_spaces.php', value)
+      // Update React state.
       setEditor(null)
+      // Update React state.
       setNotice(id ? 'Ad space updated.' : 'Ad space added.')
+      // Wait for the asynchronous result.
       await loadData()
     } catch (e) {
+      // Update React state.
       setError(messageOf(e))
     }
   }
 
+  // Define a reusable function.
   async function saveBooking(event) {
     event.preventDefault()
+    // Define an application value.
     const { value, id } = editor
+    // Try the operation and capture any failure.
+    // Attempt this operation.
     try {
+      // Check whether this condition is true.
       if (id) await api.put(`bookings.php?id=${id}`, value)
+      // Handle the fallback behavior.
       else await api.post('bookings.php', value)
+      // Update React state.
       setEditor(null)
+      // Update React state.
       setNotice(id ? 'Booking updated.' : 'Booking request submitted.')
+      // Wait for the asynchronous result.
       await loadData()
     } catch (e) {
+      // Update React state.
       setError(messageOf(e))
     }
   }
 
+  // Define a reusable function.
   async function savePayment(event) {
     event.preventDefault()
+    // Define an application value.
     const { value, id } = editor
+    // Define an application value.
     const payload = {
       ...value,
       paid_at: value.paid_at ? `${value.paid_at.replace('T', ' ')}:00` : undefined,
     }
+    // Try the operation and capture any failure.
+    // Attempt this operation.
     try {
+      // Check whether this condition is true.
       if (id) {
         delete payload.booking_id
+        // Wait for the asynchronous result.
         await api.put(`payments.php?id=${id}`, payload)
       } else {
+        // Wait for the asynchronous result.
         await api.post('payments.php', payload)
       }
+      // Update React state.
       setEditor(null)
+      // Update React state.
       setNotice(id ? 'Payment updated.' : 'Payment recorded.')
+      // Wait for the asynchronous result.
       await loadData()
     } catch (e) {
+      // Update React state.
       setError(messageOf(e))
     }
   }
 
+  // Define a reusable function.
   async function remove(resource, id) {
+    // Define an application value.
     const label = resource === 'ad_spaces' ? 'ad space' : resource.slice(0, -1)
+    // Check whether this condition is true.
     if (!window.confirm(`Delete this ${label}?`)) return
+    // Try the operation and capture any failure.
+    // Attempt this operation.
     try {
+      // Wait for the asynchronous result.
       await api.del(`${resource}.php?id=${id}`)
+      // Update React state.
       setNotice(`${label[0].toUpperCase()}${label.slice(1)} deleted.`)
+      // Wait for the asynchronous result.
       await loadData()
     } catch (e) {
+      // Update React state.
       setError(messageOf(e))
     }
   }
 
+  // Define a reusable function.
   function startEditor(kind, value = null) {
+    // Update React state.
     setError('')
+    // Update React state.
     setNotice('')
+    // Define an application value.
     const defaults = kind === 'space' ? emptySpace : kind === 'booking' ? emptyBooking : emptyPayment
+    // Define an application value.
     const formValue = value
       ? { ...value }
       : { ...defaults, ...(kind === 'payment' ? { paid_at: new Date().toISOString().slice(0, 16) } : {}) }
+    // Check whether this condition is true.
     if (kind === 'payment' && formValue.paid_at) formValue.paid_at = formatDateTime(formValue.paid_at)
+    // Update React state.
     setEditor({ kind, id: value?.id || null, value: formValue })
   }
 
+  // Define a reusable function.
   function updateEditor(field, value) {
+    // Update React state.
     setEditor((current) => ({ ...current, value: { ...current.value, [field]: value } }))
   }
 
+  // Define a reusable function.
   function changeTab(tab) {
+    // Update React state.
     setActiveTab(tab)
+    // Update React state.
     setSearch('')
+    // Update React state.
     setPage(0)
+    // Update React state.
     setEditor(null)
+    // Update React state.
     setError('')
+    // Update React state.
     setNotice('')
   }
 
+  // Check whether this condition is true.
   if (checkingSession) {
+    {/* Return the value produced by this function. */}
+    // Return the function result.
     return <main className="loading-screen">Loading AnunsyoTanaw…</main>
   }
 
+  // Check whether this condition is true.
   if (!user) {
+    // Return the function result.
     return (
       <main className="login-page">
         <section className="login-card">
@@ -255,6 +404,7 @@ export default function App() {
     )
   }
 
+  // Return the function result.
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -389,7 +539,10 @@ export default function App() {
             {activeTab === 'payments' && <table>
               <thead><tr><th>Booking</th><th>Amount</th><th>Paid at</th><th>Method</th>{isStaff && <th>Actions</th>}</tr></thead>
               <tbody>{visibleRows.map((payment) => {
+                // Define an application value.
                 const booking = bookings.find((item) => Number(item.id) === Number(payment.booking_id))
+                {/* Return the value produced by this function. */}
+                // Return the function result.
                 return <tr key={payment.id}>
                   <td data-label="Booking"><strong>#{payment.booking_id}</strong><small className="cell-subtitle">{booking?.ad_space_location || 'Booking details unavailable'}</small></td><td data-label="Amount">{currency(payment.amount)}</td><td data-label="Paid at">{payment.paid_at}</td><td data-label="Method">{payment.payment_method.replace('_', ' ')}</td>
                   {isStaff && <td data-label="Actions"><div className="row-actions"><button className="text-button" onClick={() => startEditor('payment', payment)}>Edit</button><button className="text-button danger-text" onClick={() => remove('payments', payment.id)}>Delete</button></div></td>}
@@ -410,3 +563,5 @@ export default function App() {
     </div>
   )
 }
+
+
